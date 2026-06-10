@@ -1,0 +1,12 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <h1>Bienvenue, {{ user.email }} 👋</h1>
+    <p>Rôles : {{ user.roles|join(', ') }}</p>
+    <hr>
+    <p>✅ Backend opérationnel — Personne 2 peut commencer.</p>
+</div>
+{% endblock %}
