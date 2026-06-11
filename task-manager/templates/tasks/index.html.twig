@@ -1,0 +1,123 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestionnaire de Tâches{% endblock %}
+
+{% block body %}
+<div class="tasks-container">
+    <!-- Header -->
+    <header class="tasks-header">
+        <h1>📋 Gestionnaire de Tâches</h1>
+        <button class="btn btn-primary">+ Nouvelle tâche</button>
+    </header>
+
+    <!-- Filters -->
+    <div class="filters">
+        <input type="text" class="filter-input" placeholder="🔍 Rechercher une tâche...">
+        <div class="filter-buttons">
+            <button class="filter-btn active">Toutes</button>
+            <button class="filter-btn">À faire</button>
+            <button class="filter-btn">En cours</button>
+            <button class="filter-btn">Terminées</button>
+        </div>
+    </div>
+
+    <!-- Tasks List -->
+    <div class="tasks-list">
+        <!-- Task Item -->
+        <div class="task-item">
+            <div class="task-checkbox">
+                <input type="checkbox">
+            </div>
+            <div class="task-content">
+                <h3 class="task-title">Configurer la base de données</h3>
+                <p class="task-description">Mettre en place PostgreSQL et les migrations</p>
+                <div class="task-meta">
+                    <span class="task-project">Backend</span>
+                    <span class="task-date">12 juin 2026</span>
+                </div>
+            </div>
+            <div class="task-status">
+                <span class="status-badge status-todo">À faire</span>
+            </div>
+            <div class="task-actions">
+                <button class="btn-icon" title="Éditer">✏️</button>
+                <button class="btn-icon" title="Supprimer">🗑️</button>
+            </div>
+        </div>
+
+        <!-- Task Item -->
+        <div class="task-item">
+            <div class="task-checkbox">
+                <input type="checkbox">
+            </div>
+            <div class="task-content">
+                <h3 class="task-title">Créer les entités Symfony</h3>
+                <p class="task-description">User, Task, Project, Category</p>
+                <div class="task-meta">
+                    <span class="task-project">Backend</span>
+                    <span class="task-date">11 juin 2026</span>
+                </div>
+            </div>
+            <div class="task-status">
+                <span class="status-badge status-in-progress">En cours</span>
+            </div>
+            <div class="task-actions">
+                <button class="btn-icon" title="Éditer">✏️</button>
+                <button class="btn-icon" title="Supprimer">🗑️</button>
+            </div>
+        </div>
+
+        <!-- Task Item -->
+        <div class="task-item">
+            <div class="task-checkbox">
+                <input type="checkbox" checked>
+            </div>
+            <div class="task-content">
+                <h3 class="task-title">Initialiser le projet Symfony</h3>
+                <p class="task-description">Installer Symfony et configurer l'environnement</p>
+                <div class="task-meta">
+                    <span class="task-project">Setup</span>
+                    <span class="task-date">10 juin 2026</span>
+                </div>
+            </div>
+            <div class="task-status">
+                <span class="status-badge status-done">Terminée</span>
+            </div>
+            <div class="task-actions">
+                <button class="btn-icon" title="Éditer">✏️</button>
+                <button class="btn-icon" title="Supprimer">🗑️</button>
+            </div>
+        </div>
+
+        <!-- Task Item -->
+        <div class="task-item">
+            <div class="task-checkbox">
+                <input type="checkbox">
+            </div>
+            <div class="task-content">
+                <h3 class="task-title">Développer l'API REST</h3>
+                <p class="task-description">Endpoints pour les tâches et les projets</p>
+                <div class="task-meta">
+                    <span class="task-project">Backend</span>
+                    <span class="task-date">15 juin 2026</span>
+                </div>
+            </div>
+            <div class="task-status">
+                <span class="status-badge status-todo">À faire</span>
+            </div>
+            <div class="task-actions">
+                <button class="btn-icon" title="Éditer">✏️</button>
+                <button class="btn-icon" title="Supprimer">🗑️</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" style="display: none;">
+        <div class="empty-state-icon">✅</div>
+        <h2>Aucune tâche</h2>
+        <p>Vous avez terminé toutes vos tâches ! Créez-en une nouvelle.</p>
+        <button class="btn btn-primary">+ Nouvelle tâche</button>
+    </div>
+</div>
+{% endblock %}
