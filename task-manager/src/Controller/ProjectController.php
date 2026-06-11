@@ -3,83 +3,89 @@
 namespace App\Controller;
 
 use App\Entity\Project;
+use App\Form\ProjectType;
 use App\Repository\ProjectRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Doctrine\ORM\EntityManagerInterface;
 
-#[Route('/projects')]
-#[IsGranted('ROLE_USER')]
+#[Route('/project')]
 class ProjectController extends AbstractController
 {
-    #[Route('/', name: 'app_projects_index')]
+    // Liste tous les projets
+    #[Route('/', name: 'app_project_index', methods: ['GET'])]
     public function index(ProjectRepository $projectRepository): Response
     {
-        $user = $this->getUser();
-        
-        return $this->render('projects/index.html.twig', [
-            'projects' => $user->getProjects(),
+        return $this->render('project/index.html.twig', [
+            'projects' => $projectRepository->findAll(),
         ]);
     }
 
-    #[Route('/new', name: 'app_project_new')]
+    // Formulaire création
+    #[Route('/new', name: 'app_project_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $em): Response
     {
-        if ($request->isMethod('POST')) {
-            $name = $request->request->get('name');
-            $description = $request->request->get('description');
+        $project = new Project();
+        $project->setCreatedAt(new \DateTime());
 
-            if (!$name) {
-                $this->addFlash('error', 'Le nom du projet est requis');
-                return $this->redirectToRoute('app_project_new');
-            }
+        $form = $this->createForm(ProjectType::class, $project);
+        $form->handleRequest($request);
 
-            $project = new Project();
-            $project->setName($name);
-            $project->setDescription($description);
-            $project->setCreatedAt(new \DateTime());
-            $project->setUser($this->getUser());
-
+        if ($form->isSubmitted() && $form->isValid()) {
             $em->persist($project);
             $em->flush();
 
-            $this->addFlash('success', 'Projet créé avec succès');
-            return $this->redirectToRoute('app_dashboard');
+            $this->addFlash('success', '✅ Projet créé avec succès !');
+            return $this->redirectToRoute('app_project_index');
         }
 
-        return $this->render('projects/new.html.twig');
+        return $this->render('project/new.html.twig', [
+            'project' => $project,
+            'form'    => $form,
+        ]);
     }
 
-    #[Route('/{id}', name: 'app_project_show')]
-    public function show(Project $project): Response
+    // Détail d'un projet
+    #[Route('/{id}', name: 'app_project_show', methods: ['GET'])]
+    public function show(Project $project, TaskRepository $taskRepository = null): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_USER');
-        
-        if ($project->getUser() !== $this->getUser()) {
-            throw $this->createAccessDeniedException();
-        }
-
-        return $this->render('projects/show.html.twig', [
+        return $this->render('project/show.html.twig', [
             'project' => $project,
         ]);
     }
 
-    #[Route('/{id}/delete', name: 'app_project_delete')]
-    public function delete(Project $project, EntityManagerInterface $em): Response
+    // Formulaire modification
+    #[Route('/{id}/edit', name: 'app_project_edit', methods: ['GET', 'POST'])]
+    public function edit(Request $request, Project $project, EntityManagerInterface $em): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_USER');
-        
-        if ($project->getUser() !== $this->getUser()) {
-            throw $this->createAccessDeniedException();
+        $form = $this->createForm(ProjectType::class, $project);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $em->flush();
+
+            $this->addFlash('success', '✅ Projet modifié avec succès !');
+            return $this->redirectToRoute('app_project_index');
         }
 
-        $em->remove($project);
-        $em->flush();
+        return $this->render('project/edit.html.twig', [
+            'project' => $project,
+            'form'    => $form,
+        ]);
+    }
 
-        $this->addFlash('success', 'Projet supprimé avec succès');
-        return $this->redirectToRoute('app_dashboard');
+    // Suppression
+    #[Route('/{id}', name: 'app_project_delete', methods: ['POST'])]
+    public function delete(Request $request, Project $project, EntityManagerInterface $em): Response
+    {
+        if ($this->isCsrfTokenValid('delete'.$project->getId(), $request->getPayload()->getString('_token'))) {
+            $em->remove($project);
+            $em->flush();
+            $this->addFlash('success', '🗑️ Projet supprimé avec succès !');
+        }
+
+        return $this->redirectToRoute('app_project_index');
     }
 }
