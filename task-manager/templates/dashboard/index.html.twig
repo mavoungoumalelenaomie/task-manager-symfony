@@ -1,238 +1,292 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Dashboard - Gestionnaire de Tâches{% endblock %}
+{% block title %}Dashboard{% endblock %}
 
 {% block body %}
-<div class="dashboard-container">
-    <!-- Header -->
-    <header class="dashboard-header">
-        <div class="header-content">
-            <h1>👋 Bienvenue, {{ app.user.email }}</h1>
-            <p>Gérez vos projets et vos tâches</p>
-        </div>
-        <div class="header-actions">
-            <a href="{{ path('app_logout') }}" class="btn btn-secondary">Se déconnecter</a>
-        </div>
-    </header>
+<div class="main-content">
 
-    <!-- Flash Messages -->
-    {% for message in app.flashes('success') %}
-        <div class="alert alert-success">
-            ✅ {{ message }}
+    {# ── Page Header ── #}
+    <div class="page-header">
+        <div class="page-header-title">
+            <h1>👋 Bonjour, {{ app.user.email }}</h1>
+            <p>Vue d'ensemble de vos projets et tâches</p>
         </div>
+        <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+            <a href="{{ path('app_task_new') }}" class="btn-primary-custom">
+                <i class="bi bi-plus-lg"></i> Nouvelle tâche
+            </a>
+            <a href="{{ path('app_project_new') }}" class="btn-secondary-custom">
+                <i class="bi bi-folder-plus"></i> Nouveau projet
+            </a>
+        </div>
+    </div>
+
+    {# ── Statistiques ── #}
+    {% set all_tasks = [] %}
+    {% for project in projects %}
+        {# On collecte toutes les tâches via les projets si possible #}
     {% endfor %}
 
-    {% for message in app.flashes('error') %}
-        <div class="alert alert-error">
-            ❌ {{ message }}
-        </div>
-    {% endfor %}
+    {# On calcule depuis les tâches de l'utilisateur #}
+    {% set user_tasks = app.user.tasks %}
+    {% set total_tasks = user_tasks|length %}
+    {% set tasks_en_cours = user_tasks|filter(t => t.statut == 'en_cours')|length %}
+    {% set tasks_terminee = user_tasks|filter(t => t.statut == 'terminee')|length %}
+    {% set tasks_a_faire  = user_tasks|filter(t => t.statut == 'a_faire')|length %}
+    {% set total_projects = projects|length %}
 
-    <!-- Projects Section -->
-    <section class="projects-section">
-        <div class="section-header">
-            <h2>📁 Mes Projets / Entreprises</h2>
-            <a href="{{ path('app_project_new') }}" class="btn btn-primary">+ Nouveau Projet</a>
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:1rem; margin-bottom:2rem;">
+
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #ede9fe, #ddd6fe);">
+                <span style="font-size:1.5rem;">📋</span>
+            </div>
+            <div class="stat-info">
+                <div class="stat-number">{{ total_tasks }}</div>
+                <div class="stat-label">Total des tâches</div>
+            </div>
         </div>
 
-        {% if projects|length > 0 %}
-            <div class="projects-grid">
-                {% for project in projects %}
-                    <div class="project-card">
-                        <div class="project-card-header">
-                            <h3>{{ project.name }}</h3>
-                            <div class="project-actions">
-                                <a href="{{ path('app_project_show', {id: project.id}) }}" class="btn-icon" title="Voir">👁️</a>
-                                <a href="{{ path('app_project_delete', {id: project.id}) }}" class="btn-icon" title="Supprimer" onclick="return confirm('Êtes-vous sûr ?')">🗑️</a>
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #dbeafe, #bfdbfe);">
+                <span style="font-size:1.5rem;">⚡</span>
+            </div>
+            <div class="stat-info">
+                <div class="stat-number" style="color:#1d4ed8;">{{ tasks_en_cours }}</div>
+                <div class="stat-label">En cours</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #dcfce7, #bbf7d0);">
+                <span style="font-size:1.5rem;">✅</span>
+            </div>
+            <div class="stat-info">
+                <div class="stat-number" style="color:#15803d;">{{ tasks_terminee }}</div>
+                <div class="stat-label">Terminées</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #fef9c3, #fef08a);">
+                <span style="font-size:1.5rem;">📁</span>
+            </div>
+            <div class="stat-info">
+                <div class="stat-number" style="color:#854d0e;">{{ total_projects }}</div>
+                <div class="stat-label">Projets</div>
+            </div>
+        </div>
+
+    </div>
+
+    {# ── Grille principale ── #}
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1.5rem; align-items:start;">
+
+        {# ── Tâches récentes ── #}
+        <div class="card-modern" style="grid-column: 1 / -1;">
+            <div style="padding:1.5rem 1.5rem 1rem; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #f1f5f9;">
+                <div>
+                    <h2 style="margin:0; font-size:1.1rem; font-weight:700; color:#0f172a;">
+                        <i class="bi bi-check2-square" style="color:#4f46e5;"></i> Mes Tâches récentes
+                    </h2>
+                </div>
+                <a href="{{ path('app_task_index') }}" class="btn-secondary-custom" style="font-size:0.8rem; padding:0.4rem 0.8rem;">
+                    Voir tout <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+
+            {% if user_tasks|length > 0 %}
+                <div style="overflow-x:auto;">
+                    <table style="width:100%; border-collapse:collapse;">
+                        <thead>
+                            <tr style="background:#f8fafc;">
+                                <th style="padding:0.75rem 1.5rem; text-align:left; font-size:0.75rem; font-weight:600; color:#94a3b8; text-transform:uppercase; letter-spacing:0.05em;">Tâche</th>
+                                <th style="padding:0.75rem 1rem; text-align:left; font-size:0.75rem; font-weight:600; color:#94a3b8; text-transform:uppercase; letter-spacing:0.05em;">Projet</th>
+                                <th style="padding:0.75rem 1rem; text-align:left; font-size:0.75rem; font-weight:600; color:#94a3b8; text-transform:uppercase; letter-spacing:0.05em;">Statut</th>
+                                <th style="padding:0.75rem 1rem; text-align:left; font-size:0.75rem; font-weight:600; color:#94a3b8; text-transform:uppercase; letter-spacing:0.05em;">Date</th>
+                                <th style="padding:0.75rem 1.5rem; text-align:right; font-size:0.75rem; font-weight:600; color:#94a3b8; text-transform:uppercase; letter-spacing:0.05em;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for task in user_tasks|slice(0, 8) %}
+                                <tr style="border-top:1px solid #f1f5f9; transition:background 0.15s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background=''">
+                                    <td style="padding:1rem 1.5rem;">
+                                        <div style="font-weight:600; color:#1e293b; font-size:0.9rem;">{{ task.title }}</div>
+                                        {% if task.description %}
+                                            <div style="color:#94a3b8; font-size:0.78rem; margin-top:0.2rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:280px;">
+                                                {{ task.description|length > 60 ? task.description|slice(0,60) ~ '…' : task.description }}
+                                            </div>
+                                        {% endif %}
+                                    </td>
+                                    <td style="padding:1rem;">
+                                        <span style="background:#f1f5f9; color:#475569; padding:0.25rem 0.6rem; border-radius:6px; font-size:0.78rem; font-weight:500;">
+                                            {{ task.project }}
+                                        </span>
+                                    </td>
+                                    <td style="padding:1rem;">
+                                        {% if task.statut == 'a_faire' %}
+                                            <span class="badge-statut badge-a_faire"><i class="bi bi-clock"></i> À faire</span>
+                                        {% elseif task.statut == 'en_cours' %}
+                                            <span class="badge-statut badge-en_cours"><i class="bi bi-arrow-repeat"></i> En cours</span>
+                                        {% else %}
+                                            <span class="badge-statut badge-terminee"><i class="bi bi-check-circle"></i> Terminée</span>
+                                        {% endif %}
+                                    </td>
+                                    <td style="padding:1rem; color:#94a3b8; font-size:0.8rem;">
+                                        {% if task.createdAt %}
+                                            {{ task.createdAt|date('d/m/Y') }}
+                                        {% endif %}
+                                    </td>
+                                    <td style="padding:1rem 1.5rem; text-align:right;">
+                                        <div style="display:flex; gap:0.4rem; justify-content:flex-end;">
+                                            <a href="{{ path('app_task_edit', {id: task.id}) }}" class="btn-edit-custom">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <form method="post" action="{{ path('app_task_delete', {id: task.id}) }}" style="display:inline;" onsubmit="return confirm('Supprimer cette tâche ?')">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ task.id) }}">
+                                                <button type="submit" class="btn-danger-custom">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-state-icon">📝</div>
+                    <h3>Aucune tâche</h3>
+                    <p>Créez votre première tâche pour commencer à travailler.</p>
+                    <a href="{{ path('app_task_new') }}" class="btn-primary-custom">
+                        <i class="bi bi-plus-lg"></i> Créer une tâche
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+
+        {# ── Projets ── #}
+        <div class="card-modern">
+            <div style="padding:1.5rem 1.5rem 1rem; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #f1f5f9;">
+                <h2 style="margin:0; font-size:1.1rem; font-weight:700; color:#0f172a;">
+                    <i class="bi bi-folder2" style="color:#f59e0b;"></i> Mes Projets
+                </h2>
+                <a href="{{ path('app_project_new') }}" class="btn-primary-custom" style="font-size:0.8rem; padding:0.4rem 0.8rem;">
+                    <i class="bi bi-plus-lg"></i> Nouveau
+                </a>
+            </div>
+            <div style="padding:1rem;">
+                {% if projects|length > 0 %}
+                    {% for project in projects %}
+                        <div style="
+                            padding: 1rem;
+                            border: 1px solid #f1f5f9;
+                            border-radius: 12px;
+                            margin-bottom: 0.75rem;
+                            transition: all 0.2s;
+                            cursor: pointer;
+                        " onmouseover="this.style.borderColor='#4f46e5'; this.style.boxShadow='0 2px 12px rgba(79,70,229,0.1)'"
+                           onmouseout="this.style.borderColor='#f1f5f9'; this.style.boxShadow=''">
+                            <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:0.75rem;">
+                                <div style="flex:1; min-width:0;">
+                                    <div style="font-weight:700; color:#1e293b; font-size:0.9rem; margin-bottom:0.25rem;">
+                                        📁 {{ project.name }}
+                                    </div>
+                                    <div style="color:#94a3b8; font-size:0.78rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                                        {{ project.description|length > 60 ? project.description|slice(0,60) ~ '…' : project.description }}
+                                    </div>
+                                    <div style="color:#cbd5e1; font-size:0.73rem; margin-top:0.4rem;">
+                                        <i class="bi bi-calendar3"></i> {{ project.createdAt|date('d/m/Y') }}
+                                    </div>
+                                </div>
+                                <div style="display:flex; gap:0.35rem; flex-shrink:0;">
+                                    <a href="{{ path('app_project_show', {id: project.id}) }}" class="btn-edit-custom" style="padding:0.35rem 0.6rem;">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{{ path('app_project_edit', {id: project.id}) }}" class="btn-edit-custom" style="padding:0.35rem 0.6rem;">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form method="post" action="{{ path('app_project_delete', {id: project.id}) }}" style="display:inline;" onsubmit="return confirm('Supprimer ce projet ?')">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ project.id) }}">
+                                        <button type="submit" class="btn-danger-custom" style="padding:0.35rem 0.6rem;">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
                             </div>
                         </div>
-                        <p class="project-description">{{ project.description }}</p>
-                        <div class="project-meta">
-                            <span class="project-date">📅 {{ project.createdAt|date('d/m/Y') }}</span>
-                        </div>
-                        <a href="{{ path('app_project_show', {id: project.id}) }}" class="btn btn-secondary btn-block">Voir les tâches →</a>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state" style="padding:2rem;">
+                        <div class="empty-state-icon" style="font-size:2.5rem;">📁</div>
+                        <h3 style="font-size:1rem;">Aucun projet</h3>
+                        <p>Créez un projet pour organiser vos tâches.</p>
+                        <a href="{{ path('app_project_new') }}" class="btn-primary-custom">
+                            <i class="bi bi-plus-lg"></i> Créer un projet
+                        </a>
                     </div>
-                {% endfor %}
+                {% endif %}
             </div>
-        {% else %}
-            <div class="empty-state">
-                <div class="empty-state-icon">📭</div>
-                <h3>Aucun projet créé</h3>
-                <p>Commencez par créer votre premier projet pour organiser vos tâches</p>
-                <a href="{{ path('app_project_new') }}" class="btn btn-primary">+ Créer un projet</a>
+        </div>
+
+        {# ── Progression des statuts ── #}
+        <div class="card-modern">
+            <div style="padding:1.5rem 1.5rem 1rem; border-bottom:1px solid #f1f5f9;">
+                <h2 style="margin:0; font-size:1.1rem; font-weight:700; color:#0f172a;">
+                    <i class="bi bi-bar-chart" style="color:#10b981;"></i> Progression
+                </h2>
             </div>
-        {% endif %}
-    </section>
+            <div style="padding:1.5rem;">
+                {% if total_tasks > 0 %}
+                    {# Barre À faire #}
+                    <div style="margin-bottom:1.25rem;">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:0.4rem;">
+                            <span style="font-size:0.85rem; font-weight:600; color:#374151;"><i class="bi bi-clock"></i> À faire</span>
+                            <span style="font-size:0.85rem; font-weight:700; color:#854d0e;">{{ tasks_a_faire }}</span>
+                        </div>
+                        <div style="height:8px; background:#f1f5f9; border-radius:999px; overflow:hidden;">
+                            <div style="height:100%; width:{{ total_tasks > 0 ? (tasks_a_faire / total_tasks * 100)|round : 0 }}%; background:linear-gradient(90deg, #fbbf24, #f59e0b); border-radius:999px; transition:width 0.5s;"></div>
+                        </div>
+                    </div>
+
+                    {# Barre En cours #}
+                    <div style="margin-bottom:1.25rem;">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:0.4rem;">
+                            <span style="font-size:0.85rem; font-weight:600; color:#374151;"><i class="bi bi-arrow-repeat"></i> En cours</span>
+                            <span style="font-size:0.85rem; font-weight:700; color:#1d4ed8;">{{ tasks_en_cours }}</span>
+                        </div>
+                        <div style="height:8px; background:#f1f5f9; border-radius:999px; overflow:hidden;">
+                            <div style="height:100%; width:{{ total_tasks > 0 ? (tasks_en_cours / total_tasks * 100)|round : 0 }}%; background:linear-gradient(90deg, #60a5fa, #3b82f6); border-radius:999px; transition:width 0.5s;"></div>
+                        </div>
+                    </div>
+
+                    {# Barre Terminées #}
+                    <div>
+                        <div style="display:flex; justify-content:space-between; margin-bottom:0.4rem;">
+                            <span style="font-size:0.85rem; font-weight:600; color:#374151;"><i class="bi bi-check-circle"></i> Terminées</span>
+                            <span style="font-size:0.85rem; font-weight:700; color:#15803d;">{{ tasks_terminee }}</span>
+                        </div>
+                        <div style="height:8px; background:#f1f5f9; border-radius:999px; overflow:hidden;">
+                            <div style="height:100%; width:{{ total_tasks > 0 ? (tasks_terminee / total_tasks * 100)|round : 0 }}%; background:linear-gradient(90deg, #34d399, #10b981); border-radius:999px; transition:width 0.5s;"></div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:1.5rem; padding-top:1rem; border-top:1px solid #f1f5f9; text-align:center;">
+                        {% set pct = total_tasks > 0 ? (tasks_terminee / total_tasks * 100)|round : 0 %}
+                        <div style="font-size:2rem; font-weight:800; color:#10b981;">{{ pct }}%</div>
+                        <div style="font-size:0.8rem; color:#94a3b8;">de tâches terminées</div>
+                    </div>
+                {% else %}
+                    <div style="text-align:center; padding:2rem; color:#94a3b8;">
+                        <div style="font-size:2.5rem; margin-bottom:0.5rem;">📊</div>
+                        <p style="margin:0; font-size:0.875rem;">Aucune donnée à afficher</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
 </div>
-
-<style>
-    .dashboard-container {
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 2rem 1rem;
-        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-        min-height: 100vh;
-    }
-
-    .dashboard-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        background: white;
-        padding: 2rem;
-        border-radius: 8px;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-        margin-bottom: 2rem;
-        gap: 1rem;
-    }
-
-    .dashboard-header h1 {
-        font-size: 2rem;
-        color: #333;
-        margin: 0;
-    }
-
-    .dashboard-header p {
-        color: #666;
-        margin: 0.5rem 0 0;
-    }
-
-    .header-actions {
-        display: flex;
-        gap: 1rem;
-    }
-
-    .alert {
-        padding: 1rem;
-        border-radius: 8px;
-        margin-bottom: 1rem;
-    }
-
-    .alert-success {
-        background-color: #d1fae5;
-        color: #065f46;
-        border: 1px solid #6ee7b7;
-    }
-
-    .alert-error {
-        background-color: #fee2e2;
-        color: #991b1b;
-        border: 1px solid #fca5a5;
-    }
-
-    .projects-section {
-        background: white;
-        padding: 2rem;
-        border-radius: 8px;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-    }
-
-    .section-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 2rem;
-        gap: 1rem;
-    }
-
-    .section-header h2 {
-        margin: 0;
-        color: #333;
-        font-size: 1.5rem;
-    }
-
-    .projects-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-        gap: 1.5rem;
-    }
-
-    .project-card {
-        background: #f9fafb;
-        border: 2px solid #e5e7eb;
-        border-radius: 8px;
-        padding: 1.5rem;
-        transition: all 0.3s ease;
-        display: flex;
-        flex-direction: column;
-    }
-
-    .project-card:hover {
-        border-color: #3b82f6;
-        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
-    }
-
-    .project-card-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        margin-bottom: 1rem;
-    }
-
-    .project-card h3 {
-        margin: 0;
-        color: #333;
-        font-size: 1.2rem;
-    }
-
-    .project-actions {
-        display: flex;
-        gap: 0.5rem;
-    }
-
-    .project-description {
-        color: #666;
-        margin: 0 0 1rem;
-        flex: 1;
-    }
-
-    .project-meta {
-        display: flex;
-        gap: 1rem;
-        margin-bottom: 1rem;
-        font-size: 0.85rem;
-        color: #999;
-    }
-
-    .btn-block {
-        width: 100%;
-        text-align: center;
-    }
-
-    .empty-state {
-        text-align: center;
-        padding: 3rem 2rem;
-    }
-
-    .empty-state-icon {
-        font-size: 4rem;
-        margin-bottom: 1rem;
-    }
-
-    .empty-state h3 {
-        margin: 0 0 0.5rem;
-        color: #333;
-    }
-
-    .empty-state p {
-        color: #666;
-        margin-bottom: 1.5rem;
-    }
-
-    @media (max-width: 768px) {
-        .dashboard-header {
-            flex-direction: column;
-            align-items: flex-start;
-        }
-
-        .section-header {
-            flex-direction: column;
-            align-items: flex-start;
-        }
-
-        .projects-grid {
-            grid-template-columns: 1fr;
-        }
-    }
-</style>
 {% endblock %}
