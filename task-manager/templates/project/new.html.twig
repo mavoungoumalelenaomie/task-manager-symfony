@@ -1,0 +1,50 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouveau projet{% endblock %}
+
+{% block body %}
+<div class="main-content" style="max-width:660px;">
+
+    <div class="page-header">
+        <div class="page-header-title">
+            <a href="{{ path('app_project_index') }}" style="display:inline-flex; align-items:center; gap:0.4rem; color:#64748b; text-decoration:none; font-size:0.875rem; font-weight:500; margin-bottom:0.5rem;">
+                <i class="bi bi-arrow-left"></i> Retour aux projets
+            </a>
+            <h1><i class="bi bi-folder-plus" style="color:#f59e0b;"></i> Nouveau projet</h1>
+            <p>Créez un projet pour organiser vos tâches.</p>
+        </div>
+    </div>
+
+    <div class="card-modern" style="padding:2rem;">
+        {{ form_start(form, {attr: {class: 'form-modern', novalidate: 'novalidate'}}) }}
+
+        <div style="display:grid; gap:1.25rem;">
+
+            <div>
+                {{ form_label(form.name) }}
+                {{ form_widget(form.name, {attr: {class: 'form-control', placeholder: 'Ex: Mon Application Web'}}) }}
+                {{ form_errors(form.name) }}
+            </div>
+
+            <div>
+                {{ form_label(form.description) }}
+                {{ form_widget(form.description, {attr: {class: 'form-control', rows: 5, placeholder: 'Décrivez le projet, ses objectifs, son contexte...'}}) }}
+                {{ form_errors(form.description) }}
+            </div>
+
+            <div style="display:flex; gap:0.75rem; margin-top:0.5rem;">
+                <a href="{{ path('app_project_index') }}" class="btn-secondary-custom" style="flex:1; justify-content:center;">
+                    <i class="bi bi-x-lg"></i> Annuler
+                </a>
+                <button type="submit" class="btn-primary-custom" style="flex:2; justify-content:center;">
+                    <i class="bi bi-folder-plus"></i> Créer le projet
+                </button>
+            </div>
+
+        </div>
+
+        {{ form_end(form) }}
+    </div>
+
+</div>
+{% endblock %}

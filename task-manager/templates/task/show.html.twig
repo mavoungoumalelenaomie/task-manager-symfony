@@ -1,0 +1,94 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ task.title }}{% endblock %}
+
+{% block body %}
+<div class="main-content" style="max-width:700px;">
+
+    <div class="page-header">
+        <div class="page-header-title">
+            <a href="{{ path('app_task_index') }}" style="display:inline-flex; align-items:center; gap:0.4rem; color:#64748b; text-decoration:none; font-size:0.875rem; font-weight:500; margin-bottom:0.5rem;">
+                <i class="bi bi-arrow-left"></i> Retour aux tâches
+            </a>
+            <h1><i class="bi bi-card-text" style="color:#4f46e5;"></i> Détail de la tâche</h1>
+        </div>
+        <div style="display:flex; gap:0.75rem;">
+            <a href="{{ path('app_task_edit', {id: task.id}) }}" class="btn-edit-custom">
+                <i class="bi bi-pencil"></i> Modifier
+            </a>
+        </div>
+    </div>
+
+    <div class="card-modern" style="padding:2rem;">
+
+        <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; margin-bottom:1.75rem;">
+            <div>
+                <h2 style="font-size:1.4rem; font-weight:800; color:#0f172a; margin:0 0 0.5rem;">
+                    {{ task.title }}
+                </h2>
+                <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+                    {% if task.statut == 'a_faire' %}
+                        <span class="badge-statut badge-a_faire" style="font-size:0.85rem; padding:0.4rem 0.9rem;">
+                            <i class="bi bi-clock"></i> À faire
+                        </span>
+                    {% elseif task.statut == 'en_cours' %}
+                        <span class="badge-statut badge-en_cours" style="font-size:0.85rem; padding:0.4rem 0.9rem;">
+                            <i class="bi bi-arrow-repeat"></i> En cours
+                        </span>
+                    {% else %}
+                        <span class="badge-statut badge-terminee" style="font-size:0.85rem; padding:0.4rem 0.9rem;">
+                            <i class="bi bi-check-circle"></i> Terminée
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div style="display:grid; gap:1.25rem;">
+
+            {# Description #}
+            <div style="padding:1.25rem; background:#f8fafc; border-radius:12px; border:1px solid #f1f5f9;">
+                <div style="font-size:0.75rem; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.6rem;">
+                    <i class="bi bi-text-paragraph"></i> Description
+                </div>
+                <div style="color:#374151; font-size:0.9rem; line-height:1.65; white-space:pre-wrap;">
+                    {{ task.description ?? 'Aucune description fournie.' }}
+                </div>
+            </div>
+
+            {# Meta infos #}
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                <div style="padding:1rem; background:#f8fafc; border-radius:12px; border:1px solid #f1f5f9;">
+                    <div style="font-size:0.73rem; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.4rem;">
+                        <i class="bi bi-folder2"></i> Projet
+                    </div>
+                    <div style="font-weight:600; color:#1e293b;">{{ task.project }}</div>
+                </div>
+                <div style="padding:1rem; background:#f8fafc; border-radius:12px; border:1px solid #f1f5f9;">
+                    <div style="font-size:0.73rem; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.4rem;">
+                        <i class="bi bi-calendar3"></i> Créée le
+                    </div>
+                    <div style="font-weight:600; color:#1e293b;">
+                        {% if task.createdAt %}
+                            {{ task.createdAt|date('d/m/Y à H:i') }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div style="margin-top:2rem; padding-top:1.5rem; border-top:1px solid #f1f5f9; display:flex; gap:0.75rem; justify-content:flex-end;">
+            <a href="{{ path('app_task_index') }}" class="btn-secondary-custom">
+                <i class="bi bi-list-ul"></i> Liste des tâches
+            </a>
+            <a href="{{ path('app_task_edit', {id: task.id}) }}" class="btn-primary-custom">
+                <i class="bi bi-pencil"></i> Modifier cette tâche
+            </a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

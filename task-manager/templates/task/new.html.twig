@@ -1,0 +1,69 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvelle tâche{% endblock %}
+
+{% block body %}
+<div class="main-content" style="max-width:700px;">
+
+    <div class="page-header">
+        <div class="page-header-title">
+            <a href="{{ path('app_task_index') }}" style="display:inline-flex; align-items:center; gap:0.4rem; color:#64748b; text-decoration:none; font-size:0.875rem; font-weight:500; margin-bottom:0.5rem;">
+                <i class="bi bi-arrow-left"></i> Retour aux tâches
+            </a>
+            <h1><i class="bi bi-plus-circle" style="color:#4f46e5;"></i> Nouvelle tâche</h1>
+            <p>Remplissez les informations pour créer votre tâche.</p>
+        </div>
+    </div>
+
+    <div class="card-modern" style="padding:2rem;">
+        {{ form_start(form, {attr: {class: 'form-modern', novalidate: 'novalidate'}}) }}
+
+        <div style="display:grid; gap:1.25rem;">
+
+            {# Titre #}
+            <div>
+                {{ form_label(form.title) }}
+                {{ form_widget(form.title, {attr: {class: 'form-control', placeholder: 'Ex : Créer la page login'}}) }}
+                {{ form_errors(form.title) }}
+            </div>
+
+            {# Description #}
+            <div>
+                {{ form_label(form.description) }}
+                {{ form_widget(form.description, {attr: {class: 'form-control', rows: 4, placeholder: 'Décrivez la tâche en détail...'}}) }}
+                {{ form_errors(form.description) }}
+            </div>
+
+            {# Statut #}
+            <div>
+                {{ form_label(form.statut) }}
+                {{ form_widget(form.statut, {attr: {class: 'form-select'}}) }}
+                {{ form_errors(form.statut) }}
+            </div>
+
+            {# Projet #}
+            <div>
+                {{ form_label(form.project) }}
+                {{ form_widget(form.project, {attr: {class: 'form-control', placeholder: 'Nom du projet associé'}}) }}
+                {{ form_errors(form.project) }}
+            </div>
+
+            {# Assigned User - champ caché, pré-rempli par le contrôleur #}
+            {{ form_widget(form.assignedUser, {attr: {style: 'display:none;'}}) }}
+
+            <div style="display:flex; gap:0.75rem; margin-top:0.5rem;">
+                <a href="{{ path('app_task_index') }}" class="btn-secondary-custom" style="flex:1; justify-content:center;">
+                    <i class="bi bi-x-lg"></i> Annuler
+                </a>
+                <button type="submit" class="btn-primary-custom" style="flex:2; justify-content:center;">
+                    <i class="bi bi-check-lg"></i> Créer la tâche
+                </button>
+            </div>
+
+        </div>
+
+        {{ form_end(form) }}
+    </div>
+
+</div>
+{% endblock %}

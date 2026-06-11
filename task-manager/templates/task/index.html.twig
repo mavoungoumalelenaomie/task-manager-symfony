@@ -1,20 +1,216 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Hello TaskController!{% endblock %}
+{% block title %}Mes Tâches{% endblock %}
 
 {% block body %}
-<style>
-    .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
-    .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
-</style>
+<div class="main-content">
 
-<div class="example-wrapper">
-    <h1>Hello {{ controller_name }}! ✅</h1>
+    {# ── Header ── #}
+    <div class="page-header">
+        <div class="page-header-title">
+            <h1><i class="bi bi-check2-square" style="color:#4f46e5;"></i> Mes Tâches</h1>
+            <p>{{ tasks|length }} tâche(s) au total</p>
+        </div>
+        <a href="{{ path('app_task_new') }}" class="btn-primary-custom">
+            <i class="bi bi-plus-lg"></i> Ajouter une tâche
+        </a>
+    </div>
 
-    This friendly message is coming from:
-    <ul>
-        <li>Your controller at <code>C:/Users/DELL/task-manager-symfony/task-manager/src/Controller/TaskController.php</code></li>
-        <li>Your template at <code>C:/Users/DELL/task-manager-symfony/task-manager/templates/task/index.html.twig</code></li>
-    </ul>
+    {# ── Filtres rapides ── #}
+    <div style="display:flex; gap:0.5rem; margin-bottom:1.5rem; flex-wrap:wrap;">
+        <button class="filter-btn active" data-filter="all" onclick="filterTasks('all', this)"
+            style="padding:0.5rem 1.1rem; border-radius:8px; border:2px solid #4f46e5; background:#4f46e5; color:white; font-weight:600; font-size:0.85rem; cursor:pointer; transition:all 0.2s;">
+            Toutes ({{ tasks|length }})
+        </button>
+        <button class="filter-btn" data-filter="a_faire" onclick="filterTasks('a_faire', this)"
+            style="padding:0.5rem 1.1rem; border-radius:8px; border:2px solid #e5e7eb; background:white; color:#374151; font-weight:600; font-size:0.85rem; cursor:pointer; transition:all 0.2s;">
+            À faire ({{ tasks|filter(t => t.statut == 'a_faire')|length }})
+        </button>
+        <button class="filter-btn" data-filter="en_cours" onclick="filterTasks('en_cours', this)"
+            style="padding:0.5rem 1.1rem; border-radius:8px; border:2px solid #e5e7eb; background:white; color:#374151; font-weight:600; font-size:0.85rem; cursor:pointer; transition:all 0.2s;">
+            En cours ({{ tasks|filter(t => t.statut == 'en_cours')|length }})
+        </button>
+        <button class="filter-btn" data-filter="terminee" onclick="filterTasks('terminee', this)"
+            style="padding:0.5rem 1.1rem; border-radius:8px; border:2px solid #e5e7eb; background:white; color:#374151; font-weight:600; font-size:0.85rem; cursor:pointer; transition:all 0.2s;">
+            Terminées ({{ tasks|filter(t => t.statut == 'terminee')|length }})
+        </button>
+
+        {# Recherche #}
+        <div style="margin-left:auto; position:relative;">
+            <i class="bi bi-search" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:#9ca3af;"></i>
+            <input type="text" id="search-input" placeholder="Rechercher..." oninput="searchTasks(this.value)"
+                style="padding:0.5rem 1rem 0.5rem 2.25rem; border:2px solid #e5e7eb; border-radius:8px; font-size:0.85rem; font-family:inherit; outline:none; width:220px; transition:border-color 0.2s;"
+                onfocus="this.style.borderColor='#4f46e5'"
+                onblur="this.style.borderColor='#e5e7eb'">
+        </div>
+    </div>
+
+    {# ── Liste des tâches ── #}
+    {% if tasks|length > 0 %}
+        <div class="card-modern">
+            <div style="overflow-x:auto;">
+                <table style="width:100%; border-collapse:collapse;" id="tasks-table">
+                    <thead>
+                        <tr style="background:#f8fafc;">
+                            <th style="padding:0.875rem 1.5rem; text-align:left; font-size:0.73rem; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:0.06em; white-space:nowrap;">
+                                Titre
+                            </th>
+                            <th style="padding:0.875rem 1rem; text-align:left; font-size:0.73rem; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:0.06em; white-space:nowrap;">
+                                Projet
+                            </th>
+                            <th style="padding:0.875rem 1rem; text-align:left; font-size:0.73rem; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:0.06em; white-space:nowrap;">
+                                Statut
+                            </th>
+                            <th style="padding:0.875rem 1rem; text-align:left; font-size:0.73rem; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:0.06em; white-space:nowrap;">
+                                Date de création
+                            </th>
+                            <th style="padding:0.875rem 1.5rem; text-align:right; font-size:0.73rem; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:0.06em; white-space:nowrap;">
+                                Actions
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for task in tasks %}
+                            <tr class="task-row"
+                                data-statut="{{ task.statut }}"
+                                data-title="{{ task.title|lower }}"
+                                style="border-top:1px solid #f1f5f9; transition:background 0.15s;"
+                                onmouseover="this.style.background='#f8fafc'"
+                                onmouseout="this.style.background=''">
+
+                                <td style="padding:1.1rem 1.5rem;">
+                                    <div style="font-weight:600; color:#1e293b; font-size:0.9rem;">
+                                        {{ task.title }}
+                                    </div>
+                                    {% if task.description %}
+                                        <div style="color:#94a3b8; font-size:0.78rem; margin-top:0.25rem;">
+                                            {{ task.description|length > 80 ? task.description|slice(0,80) ~ '…' : task.description }}
+                                        </div>
+                                    {% endif %}
+                                </td>
+
+                                <td style="padding:1.1rem 1rem;">
+                                    <span style="background:#f1f5f9; color:#475569; padding:0.25rem 0.65rem; border-radius:6px; font-size:0.8rem; font-weight:600;">
+                                        📁 {{ task.project }}
+                                    </span>
+                                </td>
+
+                                <td style="padding:1.1rem 1rem;">
+                                    {% if task.statut == 'a_faire' %}
+                                        <span class="badge-statut badge-a_faire">
+                                            <i class="bi bi-clock"></i> À faire
+                                        </span>
+                                    {% elseif task.statut == 'en_cours' %}
+                                        <span class="badge-statut badge-en_cours">
+                                            <i class="bi bi-arrow-repeat"></i> En cours
+                                        </span>
+                                    {% else %}
+                                        <span class="badge-statut badge-terminee">
+                                            <i class="bi bi-check-circle"></i> Terminée
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td style="padding:1.1rem 1rem; color:#94a3b8; font-size:0.82rem; white-space:nowrap;">
+                                    <i class="bi bi-calendar3"></i>
+                                    {% if task.createdAt %}
+                                        {{ task.createdAt|date('d/m/Y') }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+                                <td style="padding:1.1rem 1.5rem; text-align:right;">
+                                    <div style="display:flex; gap:0.4rem; justify-content:flex-end; align-items:center;">
+                                        <a href="{{ path('app_task_show', {id: task.id}) }}" class="btn-secondary-custom" style="padding:0.4rem 0.7rem; font-size:0.78rem;" title="Voir">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <a href="{{ path('app_task_edit', {id: task.id}) }}" class="btn-edit-custom" title="Modifier">
+                                            <i class="bi bi-pencil"></i> Modifier
+                                        </a>
+                                        <form method="post" action="{{ path('app_task_delete', {id: task.id}) }}"
+                                              style="display:inline;"
+                                              onsubmit="return confirm('Supprimer la tâche « {{ task.title }} » ?')">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ task.id) }}">
+                                            <button type="submit" class="btn-danger-custom" title="Supprimer">
+                                                <i class="bi bi-trash"></i> Supprimer
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {# Message vide après filtrage #}
+            <div id="no-results" style="display:none; text-align:center; padding:3rem; color:#94a3b8;">
+                <div style="font-size:2.5rem; margin-bottom:0.75rem;">🔍</div>
+                <p style="font-weight:600; margin:0;">Aucune tâche ne correspond à ce filtre.</p>
+            </div>
+        </div>
+
+    {% else %}
+        <div class="card-modern">
+            <div class="empty-state">
+                <div class="empty-state-icon">📝</div>
+                <h3>Aucune tâche pour l'instant</h3>
+                <p>Créez votre première tâche pour commencer à organiser votre travail.</p>
+                <a href="{{ path('app_task_new') }}" class="btn-primary-custom">
+                    <i class="bi bi-plus-lg"></i> Créer une tâche
+                </a>
+            </div>
+        </div>
+    {% endif %}
+
 </div>
+
+<script>
+let currentFilter = 'all';
+
+function filterTasks(statut, btn) {
+    currentFilter = statut;
+
+    // Update buttons
+    document.querySelectorAll('.filter-btn').forEach(b => {
+        b.style.background = 'white';
+        b.style.color = '#374151';
+        b.style.borderColor = '#e5e7eb';
+    });
+    btn.style.background = '#4f46e5';
+    btn.style.color = 'white';
+    btn.style.borderColor = '#4f46e5';
+
+    applyFilters();
+}
+
+function searchTasks(query) {
+    applyFilters(query.toLowerCase().trim());
+}
+
+function applyFilters(query) {
+    const q = query ?? document.getElementById('search-input').value.toLowerCase().trim();
+    const rows = document.querySelectorAll('.task-row');
+    let visible = 0;
+
+    rows.forEach(row => {
+        const statut = row.dataset.statut;
+        const title  = row.dataset.title;
+
+        const matchFilter = currentFilter === 'all' || statut === currentFilter;
+        const matchSearch = !q || title.includes(q);
+
+        if (matchFilter && matchSearch) {
+            row.style.display = '';
+            visible++;
+        } else {
+            row.style.display = 'none';
+        }
+    });
+
+    const noResults = document.getElementById('no-results');
+    if (noResults) noResults.style.display = visible === 0 ? 'block' : 'none';
+}
+</script>
 {% endblock %}

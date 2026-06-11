@@ -1,0 +1,132 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Créer un nouveau projet{% endblock %}
+
+{% block body %}
+<div class="project-form-container">
+    <div class="form-card">
+        <h1>📁 Créer un nouveau projet</h1>
+        
+        <form method="POST" class="project-form">
+            <div class="form-group">
+                <label for="name">Nom du projet *</label>
+                <input 
+                    type="text" 
+                    id="name" 
+                    name="name" 
+                    class="form-control" 
+                    placeholder="Ex: Mon Entreprise"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea 
+                    id="description" 
+                    name="description" 
+                    class="form-control" 
+                    placeholder="Décrivez votre projet..."
+                    rows="5"></textarea>
+            </div>
+
+            <div class="form-actions">
+                <a href="{{ path('app_dashboard') }}" class="btn btn-secondary">Annuler</a>
+                <button type="submit" class="btn btn-primary">Créer le projet</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .project-form-container {
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+        min-height: 100vh;
+    }
+
+    .form-card {
+        background: white;
+        padding: 2rem;
+        border-radius: 8px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .form-card h1 {
+        margin: 0 0 2rem;
+        color: #333;
+    }
+
+    .project-form {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .form-group label {
+        font-weight: 600;
+        color: #333;
+    }
+
+    .form-control {
+        padding: 0.75rem 1rem;
+        border: 2px solid #e5e7eb;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-family: inherit;
+        transition: border-color 0.3s ease;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-primary {
+        background-color: #3b82f6;
+        color: white;
+        flex: 1;
+    }
+
+    .btn-primary:hover {
+        background-color: #2563eb;
+    }
+
+    .btn-secondary {
+        background-color: #6b7280;
+        color: white;
+        flex: 1;
+    }
+
+    .btn-secondary:hover {
+        background-color: #4b5563;
+    }
+</style>
+{% endblock %}

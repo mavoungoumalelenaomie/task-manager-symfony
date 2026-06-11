@@ -1,20 +1,82 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Hello ProjectController!{% endblock %}
+{% block title %}Mes Projets{% endblock %}
 
 {% block body %}
-<style>
-    .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
-    .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
-</style>
+<div class="main-content">
 
-<div class="example-wrapper">
-    <h1>Hello {{ controller_name }}! ✅</h1>
+    <div class="page-header">
+        <div class="page-header-title">
+            <h1><i class="bi bi-folder2" style="color:#f59e0b;"></i> Mes Projets</h1>
+            <p>{{ projects|length }} projet(s) en cours</p>
+        </div>
+        <a href="{{ path('app_project_new') }}" class="btn-primary-custom">
+            <i class="bi bi-folder-plus"></i> Nouveau projet
+        </a>
+    </div>
 
-    This friendly message is coming from:
-    <ul>
-        <li>Your controller at <code>C:/Users/DELL/task-manager-symfony/task-manager/src/Controller/ProjectController.php</code></li>
-        <li>Your template at <code>C:/Users/DELL/task-manager-symfony/task-manager/templates/project/index.html.twig</code></li>
-    </ul>
+    {% if projects|length > 0 %}
+        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:1.25rem;">
+            {% for project in projects %}
+                <div class="card-modern" style="padding:1.5rem; transition:transform 0.2s, box-shadow 0.2s;"
+                     onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 8px 30px rgba(0,0,0,0.1)'"
+                     onmouseout="this.style.transform=''; this.style.boxShadow=''">
+
+                    <div style="display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:1rem;">
+                        <div style="
+                            width:44px; height:44px;
+                            background:linear-gradient(135deg, #fef9c3, #fef08a);
+                            border-radius:12px;
+                            display:flex; align-items:center; justify-content:center;
+                            font-size:1.4rem; flex-shrink:0;
+                        ">📁</div>
+                        <div style="display:flex; gap:0.35rem;">
+                            <a href="{{ path('app_project_show', {id: project.id}) }}" class="btn-edit-custom" style="padding:0.35rem 0.6rem;" title="Voir">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="{{ path('app_project_edit', {id: project.id}) }}" class="btn-edit-custom" style="padding:0.35rem 0.6rem;" title="Modifier">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form method="post" action="{{ path('app_project_delete', {id: project.id}) }}"
+                                  style="display:inline;"
+                                  onsubmit="return confirm('Supprimer le projet « {{ project.name }} » ?')">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ project.id) }}">
+                                <button type="submit" class="btn-danger-custom" style="padding:0.35rem 0.6rem;" title="Supprimer">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <h3 style="font-size:1rem; font-weight:700; color:#0f172a; margin:0 0 0.5rem;">
+                        {{ project.name }}
+                    </h3>
+                    <p style="color:#64748b; font-size:0.85rem; line-height:1.5; margin:0 0 1rem; min-height:42px;">
+                        {{ project.description|length > 100 ? project.description|slice(0,100) ~ '…' : project.description }}
+                    </p>
+                    <div style="display:flex; align-items:center; justify-content:space-between; padding-top:0.875rem; border-top:1px solid #f1f5f9;">
+                        <span style="font-size:0.75rem; color:#94a3b8;">
+                            <i class="bi bi-calendar3"></i> {{ project.createdAt|date('d/m/Y') }}
+                        </span>
+                        <a href="{{ path('app_project_show', {id: project.id}) }}" style="color:#4f46e5; font-size:0.8rem; font-weight:600; text-decoration:none;">
+                            Voir les tâches <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card-modern">
+            <div class="empty-state">
+                <div class="empty-state-icon">📁</div>
+                <h3>Aucun projet créé</h3>
+                <p>Commencez par créer votre premier projet pour organiser vos tâches.</p>
+                <a href="{{ path('app_project_new') }}" class="btn-primary-custom">
+                    <i class="bi bi-folder-plus"></i> Créer un projet
+                </a>
+            </div>
+        </div>
+    {% endif %}
+
 </div>
 {% endblock %}
